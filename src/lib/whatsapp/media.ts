@@ -60,7 +60,7 @@ export async function classifyReceiptMedia(
 
   try {
     const response = await anthropic.messages.create({
-      model: process.env.WHATSAPP_BOT_MODEL || "claude-sonnet-4-5-20250929",
+      model: process.env.WHATSAPP_BOT_MODEL || "claude-sonnet-5",
       max_tokens: 200,
       messages: [
         {
