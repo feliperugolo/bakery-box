@@ -190,7 +190,7 @@ export async function runBotTurn(args: {
 
   for (let iteration = 0; iteration < 5; iteration++) {
     const response = await anthropic.messages.create({
-      model: process.env.WHATSAPP_BOT_MODEL || "claude-sonnet-4-5-20250929",
+      model: process.env.WHATSAPP_BOT_MODEL || "claude-sonnet-5",
       max_tokens: 1024,
       system,
       tools: [CREATE_ORDER_TOOL, NOTIFY_TEAM_TOOL, CANCEL_ORDER_TOOL],
