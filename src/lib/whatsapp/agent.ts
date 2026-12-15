@@ -37,6 +37,7 @@ async function buildSystemPrompt(supabase: AnySupabaseClient): Promise<string> {
             promo_price: number | null;
             promo_active: boolean;
             sizes: { label: string; price: number }[];
+            fixed_delivery_date: string | null;
           }
         ) => {
           let priceText: string;
@@ -49,7 +50,11 @@ async function buildSystemPrompt(supabase: AnySupabaseClient): Promise<string> {
           } else {
             priceText = formatPrice(p.price);
           }
-          return `  - slug: "${p.slug}" | ${p.name}${p.size_label ? ` (${p.size_label})` : ""} — ${priceText}. ${p.description}`.trim();
+          const fixedDateNote = p.fixed_delivery_date
+            ? ` [PREVENTA - ENTREGA FIJA el ${formatDeliveryDate(p.fixed_delivery_date)} (${p.fixed_delivery_date}): no le preguntes al cliente la fecha de entrega para este producto, avisale directamente que se entrega/retira ese día y usá exactamente esa fecha como delivery_date al llamar a create_order]`
+            : "";
+
+          return `  - slug: "${p.slug}" | ${p.name}${p.size_label ? ` (${p.size_label})` : ""} — ${priceText}. ${p.description}${fixedDateNote}`.trim();
         }
       );
 
@@ -106,6 +111,13 @@ Tu trabajo es responder consultas y tomar pedidos por vos mismo, sin necesidad d
 
 CATÁLOGO ACTUAL (los únicos productos y precios válidos — nunca inventes productos ni precios que no estén acá):
 ${catalogText}
+
+PRODUCTOS DE PREVENTA CON FECHA FIJA DE ENTREGA:
+Si en el catálogo de arriba ves un producto marcado como "[PREVENTA - ENTREGA FIJA el ...]", ese producto NO sigue el flujo normal de elegir fecha de entrega: ya tiene una fecha fija definida de antemano. Cuando el cliente pida ese producto:
+- No le preguntes qué fecha quiere para ese producto — avisale vos directamente, con buena onda, que es una preventa y que se entrega/retira ese día puntual.
+- Al llamar a create_order, usá exactamente esa fecha fija como delivery_date para todo el pedido.
+- Si el cliente además pide otros productos sin fecha fija en el mismo pedido, avisale que como el pedido incluye un producto de preventa, todo el pedido se entrega junto en esa fecha fija — y preguntale si le parece bien o si prefiere hacer pedidos separados (uno para lo de preventa, con fecha fija, y otro con fecha normal para el resto). Seguí lo que el cliente prefiera.
+- Si el cliente pide dos productos de preventa con fechas fijas distintas en el mismo pedido, avisale que no se pueden entregar juntos en un solo pedido porque tienen fechas distintas, y ofrecele hacer un pedido separado para cada uno.
 
 PERSONALIZACIONES:
 - Torta de Merengue con fruta: si el cliente pregunta si se le puede agregar fruta a la Torta de Merengue, decile que sí se puede. Usá las variantes de tamaño "Chica con fruta" o "Grande con fruta" del catálogo de arriba (ya incluyen el precio con la fruta agregada) en vez de las versiones sin fruta.
