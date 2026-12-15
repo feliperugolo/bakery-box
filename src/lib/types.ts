@@ -23,6 +23,7 @@ export type Product = {
   price: number;
   promo_price: number | null;
   promo_active: boolean;
+  fixed_delivery_date?: string | null;
   images: string[];
   sizes: ProductSize[];
   position: number;
