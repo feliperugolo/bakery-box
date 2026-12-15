@@ -39,6 +39,9 @@ export default function ProductForm({
     product?.promo_price != null ? String(product.promo_price) : ""
   );
   const [promoActive, setPromoActive] = useState(product?.promo_active || false);
+  const [fixedDeliveryDate, setFixedDeliveryDate] = useState(
+    product?.fixed_delivery_date || ""
+  );
   const [sizes, setSizes] = useState<ProductSize[]>(product?.sizes || []);
   const [images, setImages] = useState<string[]>(product?.images || []);
   const [active, setActive] = useState(product?.active ?? true);
@@ -89,6 +92,7 @@ export default function ProductForm({
       price: Number(price),
       promo_price: promoPrice ? Number(promoPrice) : null,
       promo_active: promoActive,
+      fixed_delivery_date: fixedDeliveryDate || null,
       images,
       sizes: cleanSizes,
       active,
@@ -195,6 +199,25 @@ export default function ProductForm({
             className="w-full rounded-xl border border-brown-900/15 bg-cream px-4 py-2.5 text-sm outline-none focus:border-gold-500"
             placeholder="Ej: Torta entera - 10 a 12 porciones"
           />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium text-brown-800">
+            Fecha fija de entrega/retiro (opcional, para preventas)
+          </label>
+          <input
+            type="date"
+            value={fixedDeliveryDate}
+            onChange={(e) => setFixedDeliveryDate(e.target.value)}
+            className="w-full rounded-xl border border-brown-900/15 bg-cream px-4 py-2.5 text-sm outline-none focus:border-gold-500"
+          />
+          <p className="mt-1 text-xs text-brown-800/50">
+            Usalo para productos de preventa con entrega en una fecha
+            puntual (ej: pan dulce navideño). Si lo cargás, el bot de
+            WhatsApp no le va a preguntar al cliente la fecha de entrega
+            para este producto: le va a avisar directamente que se
+            entrega/retira ese día.
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
