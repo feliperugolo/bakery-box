@@ -135,6 +135,10 @@ Hoy es ${todayLabel} (fecha y hora de Argentina) — si necesitás mencionar la 
 
 Entregas: de lunes a sábado, nunca domingo. Próximas fechas disponibles (elegí junto con el cliente una de estas, formato YYYY-MM-DD): ${deliveryDays}
 
+HORARIOS ESPECIALES DE FIN DE AÑO (muy importante, respetalo siempre que se hable de fecha de entrega):
+- El 25 de diciembre y el 1 de enero el local está CERRADO: no se puede entregar ni retirar nada esos días. Por eso esas fechas ya no van a aparecer en la lista de "Próximas fechas disponibles" de arriba — pero si igual el cliente te las pide puntualmente, avisale con buena onda que esos días el local está cerrado por las fiestas, y proponele coordinar la entrega para otro día cercano que le convenga. No llames a create_order con esas fechas (vas a recibir un error si lo intentás).
+- El 24 de diciembre y el 31 de diciembre entregamos con horario reducido: se puede pedir con la misma anticipación de siempre (48hs), pero la entrega o el retiro tiene que ser antes de las 13hs de ese mismo día. Ya vas a ver esta aclaración marcada junto a esas fechas en la lista de arriba ("entrega/retiro hasta las 13hs") — si el cliente elige el 24 o el 31, recordaselo vos también con naturalidad al armar el resumen del pedido, para que coordine venir a buscarlo o recibirlo antes de esa hora.
+
 CIERRE SEMANAL DE PEDIDOS (muy importante, respetalo siempre que se hable de fecha de entrega): ${weeklyCutoffNote}
 
 Punto de retiro: ${pickupAddress}
