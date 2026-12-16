@@ -134,6 +134,9 @@ export async function runCreateOrder(
   // nunca se guarde un pedido fuera de la política aunque el modelo se
   // haya equivocado.
   const timing = evaluateOrderTiming(input.delivery_date);
+  if (timing.mode === "closed") {
+    return `Error: el local está cerrado el ${input.delivery_date} (Navidad o Año Nuevo) y no se puede entregar ni retirar nada ese día. NO llames a create_order de nuevo con esta fecha. Explicale al cliente, con buena onda, que ese día el local está cerrado por las fiestas, y proponele coordinar la entrega para otro día cercano que le convenga.`;
+  }
   if (timing.mode === "too_late") {
     return `Error: no se puede tomar un pedido para el ${input.delivery_date} — ya pasó la ventana para tomar pedidos sujetos a stock para esa fecha, y es anterior al ${timing.nextMondayDateStr}. NO llames a create_order de nuevo con esta fecha. Explicale al cliente, con buena onda, que tomamos los pedidos con más anticipación, y proponele coordinar la entrega para el ${formatDeliveryDate(timing.nextMondayDateStr)} en adelante.`;
   }
