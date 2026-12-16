@@ -8,6 +8,26 @@ export type DeliveryDayOption = {
 
 const SUNDAY = 0;
 
+// --- Cierre y horario reducido por fiestas de fin de año ---
+//
+// Días en los que el local está cerrado y no se puede coordinar ninguna
+// entrega ni retiro (Navidad y Año Nuevo). Actualizar estas fechas cada
+// año según corresponda.
+const CLOSED_DATES = new Set<string>(["2026-12-25", "2027-01-01"]);
+
+// Días de horario reducido por fin de año (Nochebuena y Fin de Año): se
+// puede pedir con la misma anticipación de siempre (48hs), pero la entrega
+// o el retiro tiene que ser antes de las 13hs de ese mismo día.
+const SHORT_DELIVERY_DATES = new Set<string>(["2026-12-24", "2026-12-31"]);
+
+export function isClosedDate(dateStr: string): boolean {
+  return CLOSED_DATES.has(dateStr);
+}
+
+export function isShortDeliveryDate(dateStr: string): boolean {
+  return SHORT_DELIVERY_DATES.has(dateStr);
+}
+
 export function getDeliveryDayOptions(count = 14): DeliveryDayOption[] {
   const options: DeliveryDayOption[] = [];
   const date = new Date();
@@ -15,19 +35,23 @@ export function getDeliveryDayOptions(count = 14): DeliveryDayOption[] {
   date.setDate(date.getDate() + 1); // el pedido de hoy no se entrega el mismo día
 
   while (options.length < count) {
-    if (date.getDay() !== SUNDAY) {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
-      const value = `${year}-${month}-${day}`;
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const value = `${year}-${month}-${day}`;
+
+    if (date.getDay() !== SUNDAY && !CLOSED_DATES.has(value)) {
       const rawLabel = date.toLocaleDateString("es-AR", {
         weekday: "long",
         day: "numeric",
         month: "long",
       });
+      const baseLabel = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
       options.push({
         value,
-        label: rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1),
+        label: SHORT_DELIVERY_DATES.has(value)
+          ? `${baseLabel} (entrega/retiro hasta las 13hs)`
+          : baseLabel,
       });
     }
     date.setDate(date.getDate() + 1);
@@ -156,7 +180,7 @@ export function getWeeklyCutoffWindow(now: Date = new Date()): {
   return { window: "weekend_late", todayDateStr, tomorrowDateStr, nextMondayDateStr };
 }
 
-export type OrderTimingMode = "normal" | "subject_to_stock" | "too_late";
+export type OrderTimingMode = "normal" | "subject_to_stock" | "too_late" | "closed";
 
 /**
  * Evalúa, para una fecha de entrega puntual, si el pedido se puede tomar
@@ -169,6 +193,10 @@ export function evaluateOrderTiming(
   now: Date = new Date()
 ): { mode: OrderTimingMode; todayDateStr: string; tomorrowDateStr: string; nextMondayDateStr: string } {
   const { window, todayDateStr, tomorrowDateStr, nextMondayDateStr } = getWeeklyCutoffWindow(now);
+
+  if (CLOSED_DATES.has(deliveryDateStr)) {
+    return { mode: "closed", todayDateStr, tomorrowDateStr, nextMondayDateStr };
+  }
 
   let mode: OrderTimingMode = "normal";
   if (window === "friday_stock" && deliveryDateStr === tomorrowDateStr) {
